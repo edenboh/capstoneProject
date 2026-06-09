@@ -1,0 +1,34 @@
+# Variables d'environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Environnement virtuel Python
+venv/
+env/
+.venv/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Modèles ML (gros fichiers binaires)
+*.pkl
+src/model/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

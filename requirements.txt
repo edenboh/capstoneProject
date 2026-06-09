@@ -1,0 +1,15 @@
+pandas
+numpy
+scikit-learn
+sqlalchemy
+psycopg2-binary
+python-dotenv
+requests
+streamlit
+langchain
+langchain-openai
+faiss-cpu
+openai
+jupyter
+matplotlib
+seaborn
