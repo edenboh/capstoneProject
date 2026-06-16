@@ -136,6 +136,17 @@ def save_weight_log(user_id, date, weight):
         """), {"user_id": user_id, "date": date, "weight": weight})
         conn.commit()
 
+def delete_food_log(user_id, repas, aliment):
+    with engine.connect() as conn:
+        conn.execute(text("""
+            DELETE FROM food_logs WHERE id = (
+                SELECT id FROM food_logs
+                WHERE user_id = :user_id AND repas = :repas AND aliment = :aliment AND date = CURRENT_DATE
+                LIMIT 1
+            )
+        """), {"user_id": user_id, "repas": repas, "aliment": aliment})
+        conn.commit()
+
 def save_food_log(user_id, repas, food_data):
     with engine.connect() as conn:
         conn.execute(text("""
@@ -178,6 +189,22 @@ def load_user_data(user_id):
         "food_logs": [dict(r._mapping) for r in food_logs],
         "workout_logs": [dict(r._mapping) for r in workout_logs]
     }
+
+def load_food_logs_by_date(user_id, date):
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("SELECT repas, aliment, quantite_g, calories, proteines, glucides, lipides FROM food_logs WHERE user_id = :user_id AND date = :date ORDER BY repas, created_at"),
+            {"user_id": user_id, "date": date}
+        ).fetchall()
+    return [dict(r._mapping) for r in rows]
+
+def load_workout_logs_by_date(user_id, date):
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("SELECT type, niveau, duree, calories FROM workout_logs WHERE user_id = :user_id AND date = :date ORDER BY created_at"),
+            {"user_id": user_id, "date": date}
+        ).fetchall()
+    return [dict(r._mapping) for r in rows]
 
 if __name__ == "__main__":
     create_tables()
