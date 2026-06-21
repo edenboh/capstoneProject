@@ -4,7 +4,14 @@ import os
 import hashlib
 
 load_dotenv()
-engine = create_engine(os.getenv("DATABASE_URL"))
+def get_database_url():
+    try:
+        import streamlit as st
+        return st.secrets["DATABASE_URL"]
+    except Exception:
+        return os.getenv("DATABASE_URL")
+
+engine = create_engine(get_database_url())
 
 def create_tables():
     with engine.connect() as conn:

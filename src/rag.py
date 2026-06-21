@@ -8,7 +8,12 @@ from langchain_core.messages import HumanMessage, AIMessage
 from sentence_transformers import SentenceTransformer
 from typing import List
 import os
-
+def get_secret(key):
+    try:
+        import streamlit as st
+        return st.secrets[key]
+    except Exception:
+        return os.getenv(key)
 class _STEmbeddings(Embeddings):
     def __init__(self, model_name: str):
         self.model = SentenceTransformer(model_name)
@@ -77,7 +82,7 @@ def create_rag_chain(profile, food_logs, workout_logs, weight_logs):
     splits = splitter.split_documents(documents)
     embeddings = _STEmbeddings(model_name="all-MiniLM-L6-v2")
     vectorstore = FAISS.from_documents(splits, embeddings)
-    llm = ChatGroq(api_key=os.getenv("GROQ_API_KEY"), model="llama-3.3-70b-versatile", temperature=0.7)
+    llm = ChatGroq(api_key=get_secret("GROQ_API_KEY"), model="llama-3.3-70b-versatile", temperature=0.7)
     return {"vectorstore": vectorstore, "llm": llm, "history": []}
 
 def ask_coach(chain, question, profile):

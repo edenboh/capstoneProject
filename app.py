@@ -11,7 +11,12 @@ from src.database2 import login_user, register_user, save_profile, save_weight_l
 
 
 load_dotenv()
-USDA_API_KEY = os.getenv("USDA_API_KEY")
+def get_secret(key):
+    try:
+        return st.secrets[key]
+    except:
+        return os.getenv(key)
+USDA_API_KEY = get_secret("USDA_API_KEY")
 
 def search_food_usda(food_name, quantity):
     try:
@@ -47,7 +52,7 @@ def search_food_usda(food_name, quantity):
     except Exception:
         return None
 
-engine = create_engine(os.getenv("DATABASE_URL"))
+engine = create_engine(get_secret("DATABASE_URL"))
 
 # Load models
 model_calories = joblib.load("src/model/model_calories.pkl")
@@ -646,7 +651,7 @@ Respond in English, be precise and appetizing."""
 
         with st.spinner("🤖 Generating recipe..."):
             from groq import Groq
-            client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+            client = Groq(api_key=get_secret("GROQ_API_KEY"))
             response = client.chat.completions.create(
                 model="llama-3.3-70b-versatile",
                 messages=[{"role": "user", "content": prompt}],
@@ -733,7 +738,7 @@ elif page == "💪 Exercises":
 
         if st.button("🤖 Generate and calculate", use_container_width=True):
             from groq import Groq
-            client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+            client = Groq(api_key=get_secret("GROQ_API_KEY"))
 
             prompt = f"""You are a fitness coach. Generate a {ia_duration} workout of type {ia_type} at {ia_level} level.
 List ONLY the exercises in this exact format (nothing else):
@@ -887,7 +892,7 @@ Respond in English, be precise and motivating."""
 
         with st.spinner("🤖 Your AI coach is generating your personalized program..."):
             from groq import Groq
-            client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+            client = Groq(api_key=get_secret("GROQ_API_KEY"))
             response = client.chat.completions.create(
                 model="llama-3.3-70b-versatile",
                 messages=[{"role": "user", "content": prompt}],
