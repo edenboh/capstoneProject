@@ -21,49 +21,50 @@ class _STEmbeddings(Embeddings):
 
 def build_user_context(profile, food_logs, workout_logs, weight_logs):
     context = f"""
-PROFIL UTILISATEUR :
-- Prénom : {profile.get('name', 'Utilisateur')}
-- Âge : {profile.get('age')} ans
-- Genre : {profile.get('gender')}
-- Poids actuel : {profile.get('weight')} kg
-- Objectif : {profile.get('goal_weight')} kg
-- À perdre : {profile.get('weight_to_lose')} kg
-- Durée estimée : {profile.get('weeks')} semaines
-- Fréquence sport : {profile.get('training_freq')} séances/semaine
-- Allergies : {profile.get('allergies') or 'aucune'}
-- BMI : {profile.get('bmi')}
-- TDEE : {profile.get('tdee')} cal/jour
-- Objectif calorique : {int(profile.get('tdee', 2000) - 500)} cal/jour
-- Objectif protéines : {round(profile.get('weight', 70) * 1.6, 0)}g par jour
+USER PROFILE:
+- Name: {profile.get('name', 'User')}
+- Age: {profile.get('age')} years old
+- Gender: {profile.get('gender')}
+- Current weight: {profile.get('weight')} kg
+- Goal: {profile.get('goal_weight')} kg
+- To lose: {profile.get('weight_to_lose')} kg
+- Estimated duration: {profile.get('weeks')} weeks
+- Workout frequency: {profile.get('training_freq')} sessions/week
+- Allergies: {profile.get('allergies') or 'none'}
+- BMI: {profile.get('bmi')}
+- TDEE: {profile.get('tdee')} cal/day
+- Calorie goal: {int(profile.get('tdee', 2000) - 500)} cal/day
+- Protein goal: {round(profile.get('weight', 70) * 1.6, 0)}g per day
 
-CONSEILS NUTRITION :
-- Privilégier les protéines maigres (poulet, poisson, légumineuses)
-- Éviter les sucres rapides, privilégier les glucides complexes
-- Boire 2-3L d'eau par jour
-- Les graisses saines sont importantes (avocat, noix, huile d'olive)
+NUTRITION TIPS:
+- Prioritize lean proteins (chicken, fish, legumes)
+- Avoid simple sugars, prefer complex carbs
+- Drink 2-3L of water per day
+- Healthy fats are important (avocado, nuts, olive oil)
 
-CONSEILS SPORT :
-- Combiner cardio et musculation est optimal
-- Le HIIT brûle plus de calories en moins de temps
-- Dormir 7-8h favorise la récupération
+FITNESS TIPS:
+- Combining cardio and strength training is optimal
+- HIIT burns more calories in less time
+- Sleeping 7-8h supports recovery
 """
     if food_logs and isinstance(food_logs, dict):
         all_foods = []
         for repas in ["petit_dejeuner", "dejeuner", "diner"]:
             for log in food_logs.get(repas, []):
-                all_foods.append(f"{log['aliment']} ({log['calories']} kcal)")
+                food_key = log.get('food') or log.get('aliment', '')
+                all_foods.append(f"{food_key} ({log['calories']} kcal)")
         if all_foods:
-            context += f"\nJOURNAL ALIMENTAIRE DU JOUR :\n" + "\n".join(all_foods)
+            context += f"\nTODAY'S FOOD LOG:\n" + "\n".join(all_foods)
             total = sum(log['calories'] for repas in ["petit_dejeuner", "dejeuner", "diner"] for log in food_logs.get(repas, []))
-            context += f"\nTotal consommé : {round(total, 1)} kcal"
+            context += f"\nTotal consumed: {round(total, 1)} kcal"
 
     if workout_logs:
-        context += f"\nSÉANCES EFFECTUÉES :\n"
+        context += f"\nWORKOUTS COMPLETED:\n"
         for w in workout_logs[-3:]:
             context += f"- {w.get('type', '')} {w.get('niveau', '')} → {w.get('calories', 0)} kcal\n"
 
     if weight_logs:
-        context += f"\nPROGRESSION DU POIDS :\n"
+        context += f"\nWEIGHT PROGRESS:\n"
         for log in weight_logs[-3:]:
             context += f"- {log.get('date', '')}: {log.get('weight', '')} kg\n"
 
@@ -89,22 +90,22 @@ def ask_coach(chain, question, profile):
     context = "\n".join([d.page_content for d in docs])
     
     messages = [
-        HumanMessage(content=f"""Tu es un coach sportif et nutritionniste expert et bienveillant intégré à une application de santé.
+        HumanMessage(content=f"""You are an expert and supportive fitness and nutrition coach integrated into a health app.
 
-RÈGLE ABSOLUE : Tu ne réponds QUE aux questions liées à la nutrition, aux recettes alimentaires, aux aliments, au sport, à l'activité physique, à la perte de poids, à la santé physique et à la motivation sportive/bien-être.
-Si la question ne concerne pas ces domaines, réponds UNIQUEMENT : "Je suis ton coach santé et sport, je ne peux répondre qu'aux questions sur la nutrition, le sport et la motivation. N'hésite pas à me poser une question dans ces domaines !"
-Ne fais aucune exception, même si l'utilisateur insiste ou reformule autrement.
+ABSOLUTE RULE: You ONLY answer questions related to nutrition, food recipes, ingredients, sport, physical activity, weight loss, physical health, and fitness/wellness motivation.
+If the question is not related to these topics, respond ONLY with: "I'm your health and fitness coach — I can only answer questions about nutrition, exercise, and motivation. Feel free to ask me anything in those areas!"
+No exceptions, even if the user insists or rephrases.
 
-Tu parles à {profile.get('name')} qui veut perdre {profile.get('weight_to_lose')} kg.
-Réponds en français, de façon personnalisée et motivante.
+You are talking to {profile.get('name')} who wants to lose {profile.get('weight_to_lose')} kg.
+Respond in English, in a personalized and motivating way.
 
-Contexte du profil :
+Profile context:
 {context}
 
-Historique de la conversation :
-{chr(10).join([f"{'Utilisateur' if isinstance(m, HumanMessage) else 'Coach'}: {m.content}" for m in history[-4:]])}
+Conversation history:
+{chr(10).join([f"{'User' if isinstance(m, HumanMessage) else 'Coach'}: {m.content}" for m in history[-4:]])}
 
-Question : {question}""")
+Question: {question}""")
     ]
     
     response = llm.invoke(messages)
