@@ -17,8 +17,6 @@ __pycache__/
 .Python
 
 # Modèles ML (gros fichiers binaires)
-*.pkl
-src/model/
 
 # Jupyter
 .ipynb_checkpoints/
